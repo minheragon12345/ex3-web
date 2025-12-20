@@ -2,3 +2,4 @@
 node_modules/
 user-management/backend/node_modules/
 user-management/frontend/node_modules/
+user-management/backend/.env
