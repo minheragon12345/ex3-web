@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+.git
+.gitignore
+.github
+*.md
+user-management/backend/.env
+user-management/backend/.env.example
+user-management/frontend

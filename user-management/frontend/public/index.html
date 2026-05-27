@@ -160,6 +160,9 @@
   <div id="root"></div>
 
   <script type="text/babel">
+  // Render backend URL (no trailing slash).
+  const API_BASE = "https://ex3-web-aocu.onrender.com";
+
   function App() {
     const [users, setUsers] = React.useState([]);
     const [page, setPage] = React.useState(1);
@@ -171,7 +174,7 @@
     const [editingUser, setEditingUser] = React.useState(null);
 
     const fetchUsers = () => {
-      const url = `http://localhost:3001/api/users?page=${page}&limit=${limit}&search=${search}`;
+      const url = `${API_BASE}/api/users?page=${page}&limit=${limit}&search=${search}`;
       fetch(url)
         .then(async (res) => {
           const data = await res.json();
@@ -191,7 +194,7 @@
     };
 
     const deleteUser = (id) => {
-      fetch(`http://localhost:3001/api/users/${id}`, {
+      fetch(`${API_BASE}/api/users/${id}`, {
         method: "DELETE"
       })
         .then(async (res) => {
@@ -396,8 +399,8 @@
       };
 
       const url = user
-        ? `http://localhost:3001/api/users/${user._id}`
-        : `http://localhost:3001/api/users`;
+        ? `${API_BASE}/api/users/${user._id}`
+        : `${API_BASE}/api/users`;
 
       const method = user ? "PUT" : "POST";
 

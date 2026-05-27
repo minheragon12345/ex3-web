@@ -1,3 +1,4 @@
+require("dotenv").config({ quiet: true });
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -6,7 +7,13 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const uri = "mongodb+srv://20225362:minh.hh225362@cluster0.8og8wnx.mongodb.net/fullstack?retryWrites=true&w=majority&appName=Cluster0";
+const uri = process.env.MONGO_URI;
+const PORT = process.env.PORT || 3001;
+
+if (!uri) {
+  console.error("Missing MONGO_URI environment variable. Set it in .env (local) or in Render Environment Variables.");
+  process.exit(1);
+}
 
 mongoose.set("strictQuery", true);
 
@@ -14,9 +21,8 @@ mongoose
   .connect(uri)
   .then(() => {
     console.log("Connected to MongoDB");
-    const PORT = process.env.PORT || 3001;
     app.listen(PORT, () => {
-      console.log("Server running on http://localhost:3001");
+      console.log(`Server running on http://localhost:${PORT}`);
     });
   })
   .catch((err) => {
@@ -39,7 +45,8 @@ const UserSchema = new mongoose.Schema({
     type: String,
     required: [true, "Email là bắt buộc"],
     trim: true,
-    lowercase: true
+    lowercase: true,
+    unique: true
   },
   address: {
     type: String,
@@ -83,6 +90,9 @@ app.post("/api/users", async (req, res) => {
     await user.save();
     res.status(201).json({ message: "Tạo người dùng thành công", user });
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ error: "Email đã tồn tại" });
+    }
     res.status(400).json({ error: err.message });
   }
 });
@@ -104,6 +114,9 @@ app.put("/api/users/:id", async (req, res) => {
     }
     res.json({ message: "Cập nhật người dùng thành công", user: updatedUser });
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ error: "Email đã tồn tại" });
+    }
     res.status(400).json({ error: err.message });
   }
 });
